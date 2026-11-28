@@ -27,4 +27,18 @@
 
 ## 宿題
 
-基礎課題の検証はこれから実行する。
+- 取り組んだレベル：基礎
+- 変更：app/mcp_server.pyにserver.tool()(tools.get_lecture_summary)を1行追加。
+- 結果：ツール一覧にglossary_get_lecture_summaryが追加された。エージェント側のコードと接続設定は演習完了時から変更していない。
+- 質問：第2回では何を学びますか？
+
+```text
+[model] gemini-3.5-flash-lite
+[tool call]   glossary_get_lecture_summary({'lecture': 2})
+[usage] 入力 5,942 tokens / 出力 275 tokens / モデル応答 2 回
+```
+
+- 戻り値：第2回の講義要点が返され、モデルがその内容に基づいて回答した。
+- 検証：uv run pytest -q → 21 passed in 4.19s
+
+AI支援で実装・実行・結果整理を行い、記載した結果はCodespaces上の実行表示で確認した。実装・発展レベルの宿題には取り組んでいない。
