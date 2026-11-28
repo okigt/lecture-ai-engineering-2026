@@ -2,19 +2,29 @@
 
 ## 演習
 
-<!-- [tool call] の行は、表示された行をそのまま貼り付けてください。終わらなかった STEP は、空欄のままでかまいません。 -->
+- STEP 1: 直接登録はsearch_materials、MCP経由はglossary_search_glossary。
 
-- STEP 1 のツールの名前：
-- STEP 2 の [tool call]：
-- STEP 3 の [tool call]：
-- STEP 4 の [tool call]：
-- 気づき・疑問：
+### STEP {step} の実行結果
+
+```text
+[tool call]   glossary_search_glossary({'query': '3レベル'})
+```
+
+### STEP {step} の実行結果
+
+```text
+[tool call]   fetch_fetch({'url': 'https://modelcontextprotocol.io/'})
+```
+
+### STEP {step} の実行結果
+
+```text
+[tool call]   aws_aws___search_documentation({'search_phrase': 'Amazon S3 バージョニング 概要'})
+[tool call]   aws_aws___search_documentation({'topics': ['general'], 'search_phrase': 'Using versioning in S3 buckets'})
+```
+
+- 用語集、fetch、AWS Knowledgeの3種類で、ツール呼び出しと戻り値を確認した。
 
 ## 宿題
 
-<!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
-
-- 取り組んだレベル：基礎 / 実装 / 発展
-- やったこと：
-- 結果：
-- 気づき・疑問：
+基礎課題の検証はこれから実行する。
