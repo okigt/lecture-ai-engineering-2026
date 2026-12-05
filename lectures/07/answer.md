@@ -2,78 +2,22 @@
 
 ## 演習
 
-<!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
+- 講座用 AWS の Student ロールを確認し、Terraform の plan は 36 to add, 0 to change, 0 to destroy。apply で 36 件を作成した。
+- CloudFront の画面から Cognito でログインし、「クラウドのオートスケーリングとは何ですか？」への日本語の回答が返ることを確認した。未認証で API に POST すると HTTP 401 が返った。
+- CloudWatch Logs（2026-12-05 00:40 UTC）：モデル us.amazon.nova-lite-v1:0、入力 22・出力 169・合計 191 トークン、Lambda Duration 3124.56 ms、最大メモリ 90 MB、初回 Init Duration 344.91 ms。終了理由 end_turn。
+- AI の Codex が構築・検証・記録を補助し、受講者本人が新しいパスワードを設定しログインした。回答内容の表示と未認証 401 は Codex が確認した。
 
-- STEP 3 の plan の最後の行：
-- STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
+### Lambda の plan（主要項目）
 
-```text
+- aws_lambda_function.chat: create、runtime python3.14、handler index.lambda_handler、メモリ128 MB、timeout 30秒。
 
-```
+## 宿題：基礎
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
-
-```text
-
-```
-
-- 気づき・疑問：
-
-## 宿題
-
-<!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
-
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
-- やったこと：
-- 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
-- AI ツールを使った箇所と、自分で確かめた範囲：
-- 気づき・疑問：
-
-### 実装 の記録
-
-<!-- 実装まで進んだら書きます。 -->
-
-- 変更したところと理由：
-- plan の差分（最後の行と、変わるリソース）：
-- 変更の前後の結果（同じ質問での違い）：
-- 戻し方と、戻した結果：
-
-### 発展1 の記録
-
-<!-- 発展1 まで進んだら書きます。API キーは書きません。 -->
-
-- 接続先と、使ったモデル：
-- API の仕様（認証・リクエストとレスポンスの形）：
-- API キーの渡し方：
-- 観測した失敗と、その原因・修正の根拠：
-- 動作の結果（Lambda のログなど）：
-- 元に戻した結果（発展2 に進む場合。plan の最後の行と、ログの `Using model:`）：
-
-### 発展2 の記録
-
-<!-- 発展2 まで進んだら書きます。plan やログは、必要な部分を貼り付けてかまいません（アカウント ID・メールアドレスは伏せます。plan は STEP 3 の手順 5 のコマンドの結果から貼ります）。 -->
-
-- 2-1 判断の基準（Green を出す前に決めたもの）：
-- 2-1 Green の変更：
-- 2-1 各段階の plan の最後の行（エイリアス化・カナリア・切り替え・切り戻し）：
-- 2-1 カナリアの結果（バージョンごとの回数、ログで見た違い）：
-- 2-1 切り替えたか、切り戻したか、その理由：
-- 2-1 切り戻しにかかった時間：
-- 2-1 Terraform を通さずに切り戻したときの plan と、どちらにそろえたか：
-- 2-2 使った AI と、指示（貼り付け）：
-- 2-2 ① デプロイの報告と、自分の判断：
-- 2-2 ② カナリアの状況の報告と、自分の判断：
-- 2-2 ③ 切り替えの報告と、自分の判断：
-- 2-2 AI の誤り・ルールに反した動き、自分で行った 2-1 との違い：
+- 公開範囲：画面は URL を知る人がアクセスできるが、利用には Cognito でのログインが必要。サインアップは開放されず、許可したアドレスの利用者のみログインできる。API も認証なしの呼び出しを 401 で拒否した。
+- 構成：S3 と CloudFront が画面を保存・配信し、Cognito が利用者を認証、API Gateway が要求を受け、Lambda が Bedrock の Nova Lite を呼び出す。実行記録は CloudWatch Logs に出力する。Terraform の state は別の S3 バケットで管理した。
+- 推論の月額試算：100 人 × 1 日 10 回 × 20 日 = 20,000 回。1 回あたり今回実測の入力 22・出力 169 トークンを仮定。Nova Lite のテキスト入出力単価をそれぞれ 100 万トークンあたり 0.06 USD・0.24 USD として、20,000 × (22 × 0.06 + 169 × 0.24) / 1,000,000 = **0.8376 USD／月**。会話履歴や質問・回答の長さによって変わる。Lambda、API Gateway、CloudFront、S3、CloudWatch 等は別途。無料枠適用前。
+- 単価の参考：https://aws.amazon.com/blogs/machine-learning/effective-cost-optimization-strategies-for-amazon-bedrock/ （最新価格は Bedrock 料金ページを確認）
 
 ## 片付け
 
-<!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
-     期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
-
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+片付け済み。確認した destroy plan は削除36件で、適用結果は 36 destroyed。state の管理対象が空であることを確認し、演習専用 state バケットも削除した。
